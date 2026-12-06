@@ -18,7 +18,7 @@ pub struct CartPole {
     tip_mass: f32,
     cart_mass: f32,
 
-    tip_radius: f32,
+    pole_radius: f32,
 }
 
 impl CartPole {
@@ -100,8 +100,12 @@ impl CartPole {
         )
     }
 
-    pub fn tip_radius(&self) -> f32 {
-        self.tip_radius
+    pub fn cart_pos(&self) -> Vector3<f32> {
+        Vector3::<f32>::new(self.pos, 0.0, 0.0)
+    }
+
+    pub fn pole_radius(&self) -> f32 {
+        self.pole_radius
     }
 }
 

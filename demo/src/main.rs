@@ -27,8 +27,8 @@ async fn main() {
     let contents = fs::read_to_string("./test.json").expect("File not found.");
     let sim = serde_json::from_str::<Engine>(contents.as_str());
 
-    if sim.is_err() {
-        println!("This is so cool");
+    if let Err(err) = sim {
+        println!("The simulation was not able to load {}", err);
         return;
     }
 
@@ -54,7 +54,7 @@ async fn main() {
         },
     );
 
-    camera.set_projection(Projection::Orthographic);
+    // camera.set_projection(Projection::Orthographic);
 
     let mut scene = SceneNode3d::empty();
 

@@ -26,7 +26,7 @@ impl CartPoleModel {
             .set_color(Color::new(0.84, 0.25, 0.27, 1.0));
 
         self.pendulum
-            .add_sphere(cart.tip_radius())
+            .add_sphere(cart.pole_radius())
             .set_position(Vec3::new(0.0, cart.pole_length(), 0.0))
             .set_color(Color::new(0.96, 0.98, 0.19, 1.0));
 

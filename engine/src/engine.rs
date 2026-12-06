@@ -1,7 +1,11 @@
-use nalgebra::Vector2;
 use serde::{Deserialize, Serialize};
 
-use crate::{ball::Ball, cartpole::CartPole, simulatable::Simulatable};
+use crate::{
+    ball::Ball,
+    cartpole::CartPole,
+    colliders::{Capsule, Sphere},
+    simulatable::Simulatable,
+};
 
 #[derive(Serialize, Deserialize)]
 pub struct Engine {
@@ -21,19 +25,19 @@ impl Engine {
         if let Some(ball) = &mut self.ball {
             ball.update(delta_time);
 
-            let to_tip = self.cart.tip_pos() - ball.pos;
-            let radius_sum = ball.radius + self.cart.tip_radius();
+            let capsule = Capsule {
+                radius: self.cart.pole_radius(),
+                start: self.cart.cart_pos(),
+                end: self.cart.tip_pos(),
+            };
 
-            if to_tip.magnitude() <= radius_sum {
-                let normal = to_tip.normalize().xy();
-                let tangent =
-                    Vector2::<f32>::new(f32::cos(self.cart.theta()), f32::sin(self.cart.theta()));
+            let sphere = Sphere {
+                radius: ball.radius,
+                position: ball.pos,
+            };
 
-                let dot = normal.dot(&tangent);
-                self.cart.apply_tip_impulse(-dot);
-
-                // Removing the ball so that the user can check whether it is gone
-                self.ball = None
+            if let Some(contact_info) = capsule.check_collision(&sphere) {
+                println!("Contact position {}", contact_info.fractional_position);
             }
         }
     }
