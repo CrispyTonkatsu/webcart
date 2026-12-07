@@ -33,6 +33,10 @@ impl CartPole {
         };
     }
 
+    pub fn set_cart_force(&mut self, force: f32) {
+        self.force = force;
+    }
+
     pub fn apply_cart_impulse(&mut self, impulse: f32) {
         self.vel += impulse;
     }
@@ -42,29 +46,7 @@ impl CartPole {
     }
 
     fn controller_update(&mut self) {
-        // TODO: Change this to implement infinite-horizon discrete LQR
-
-        let position_gain = {
-            let error = self.pos;
-            let der_error = self.vel;
-
-            let p = 0.3;
-            let d = 0.5;
-
-            p * error + d * der_error
-        };
-
-        let angle_gain = {
-            let error = self.theta;
-            let der_error = self.omega;
-
-            let p = 30.0;
-            let d = 5.0;
-
-            -p * error - d * der_error
-        };
-
-        self.force = position_gain + angle_gain
+        todo!("Insert the controller update from the trait here")
     }
 
     fn dynamics_update(&mut self, delta_time: f32) {
