@@ -58,14 +58,12 @@ impl CartPole {
         let cos = f32::cos(self.theta);
         let sin = f32::sin(self.theta);
 
-        // NOTE: Obtained by solving for \ddot{x}
         let accel = {
             (self.force - self.tip_mass * self.length * self.omega.powi(2) * sin
                 + self.tip_mass * self.gravity * sin * cos)
                 / (self.cart_mass + self.tip_mass * sin.powi(2))
         };
 
-        // NOTE: Obtained by solving for \ddot{\theta}, needs to be done after \ddot{x}
         let alpha = { (accel * cos + self.gravity * sin) / self.length };
 
         self.vel += accel * delta_time;

@@ -113,34 +113,79 @@ $$
 
 \begin{align}
 	\pfrac{L}{\dot{\theta}}              & = -m_p\dot{x}l\cos(\theta) + m_p l^2 \dot{\theta}                                         \\
-	\frac{d}{dt} \pfrac{L}{\dot{\theta}} & = -m_p\ddot{x}l\cos(\theta) + m_p\dot{x}l\dot{\theta}\sin(\theta) + m_p l^2 \ddot(\theta) \\
-	\pfrac{L}{\theta}                    & = m_p\dot{x}l\dot{\theta}\sin(\theta) + m_p g l \sin{\theta}
+	\frac{d}{dt} \pfrac{L}{\dot{\theta}} & = -m_p\ddot{x}l\cos(\theta) + m_p\dot{x}l\dot{\theta}\sin(\theta) + m_p l^2 \ddot{\theta} \\
+	\pfrac{L}{\theta}                    & = m_p\dot{x}l\dot{\theta}\sin(\theta) + m_p g l \sin(\theta)
 \end{align}
 
 \begin{equation} \label{ThetaMotion}
-	-m_p\ddot{x}l\cos(\theta) + m_p\dot{x}l\dot{\theta}\sin(\theta) + m_p l^2 \ddot(\theta) + m_p\dot{x}l\dot{\theta}\sin(\theta) + m_p g l \sin{\theta} = 0
+	-m_p\ddot{x}l\cos(\theta) + m_p l^2 \ddot{\theta} - m_p g l \sin(\theta) = 0
 \end{equation}
 
-Equation \eqref{ThetaMotion} can be simplified by dividing the mass out as it is not being influenced by any forces:
+Equation \eqref{ThetaMotion} can be simplified by dividing the lentgth out and the mass out (as it not being influenced by any forces):
 \begin{equation}
-	-\ddot{x}l\cos(\theta) + \dot{x}l\dot{\theta}\sin(\theta) + l^2 \ddot(\theta) + \dot{x}l\dot{\theta}\sin(\theta) + g l \sin{\theta} = 0
+	-\ddot{x}\cos(\theta) + l \ddot{\theta} - g \sin(\theta) = 0
 \end{equation}
 
-\subsection{Summary}
+\subsection{Summary} \label{EOMSummary}
 To summarize, the equations of motion with respect to displacement $x$ and angle $\theta$ are:
 
 \begin{align}
-	(m_c + m_p)\ddot{x} - m_pl\ddot{\theta}\cos(\theta) + m_pl\dot{\theta}^2\sin(\theta) = \mathbf{F}(t) \\
-	-\ddot{x}l\cos(\theta) + \dot{x}l\dot{\theta}\sin(\theta) + l^2 \ddot(\theta) + \dot{x}l\dot{\theta}\sin(\theta) + g l \sin{\theta} = 0
+	(m_c + m_p)\ddot{x} - m_pl\ddot{\theta}\cos(\theta) + m_pl\dot{\theta}^2\sin(\theta) & = \mathbf{F}(t) \\
+	-\ddot{x}\cos(\theta) + l \ddot{\theta} - g \sin(\theta)                             & = 0
 \end{align}
 
-% TODO: Add the state space form here:
+This gives the state space equations of motion:
+\begin{align}
+	\begin{bmatrix}
+		\dot{x} \\ \ddot{x} \\ \dot{\theta} \\ \ddot{\theta}
+	\end{bmatrix}
+	=
+	\begin{bmatrix}
+		\dot{x}      \\
+		\frac{
+			\mathbf{F}(t) + m_pl\ddot{\theta}\cos(\theta) - m_pl\dot{\theta}^2\sin(\theta)
+		}{
+			m_c + m_p
+		}            \\
+		\dot{\theta} \\
+		\frac{
+			\ddot{x}\cos(\theta) + g\sin(\theta)
+		}{
+			l
+		}            \\
+	\end{bmatrix}
+\end{align}
+
+To simplify the simulation, separating the variables would be ideal. Fortunately, this happens to be possible by substituting $\ddot{\theta}$ into $\ddot{x}$'s EOM:
+$$
+	\mathbf{F}(t) = (m_c + m_p)\ddot{x} - m_p l (
+	\frac{
+		\ddot{x}\cos(\theta) + g\sin(\theta)
+	}{
+		l
+	}
+	)\cos(\theta) + m_p l \dot{\theta}^2\sin(\theta)
+$$
+
+This eventually simplifies into:
+$$
+	\ddot{x} = \frac{\mathbf{F}(t)
+		+ m_pg\sin(\theta)\cos(\theta)
+		- m_p l \dot{\theta}^2\sin(\theta)}{m_c + m_p\sin^2(\theta)}
+$$
+
+Also letting us simplify $\ddot{\theta}$ in a similar fashion.
+\footnote{These are the type of experiences that make me understand Fermat's
+	"too small for the margin of this page" joke in the math community.}
+However, this is not necessary for this paper because the equations
+of motion will be solved numerically. This will be further discussed in the
+section \ref{EulerImpl}.
 
 \section{Simulating the pendulum}
 With the equations of motion, the system is not trivial to simulate compared to
 the Newtonian description of the system.
 
-\subsection{Symplectic Euler Method}
+\subsection{Symplectic Euler Method} \label{EulerImpl}
 This method is relatively simple to implement and provides enough stability
 in the system. The discretized version of this method is defined as such:
 \begin{align*}
@@ -148,8 +193,14 @@ in the system. The discretized version of this method is defined as such:
 	x_{n+1} = x_t + g(t_n,v_{n+1}) \Delta t
 \end{align*}
 
+As noted in section \ref{EOMSummary}, the equations of motion
+can be fully separated. This is not necessary for this method to work, in the
+same way that acceleration is solved first and then velocity, the same applies when solving
+for angular acceleration with the linear acceleration. Therefore simplifying the total amount
+algebra and computation needed to simulate this pendulum.
+
 \subsection{Implementation details}
-To simulate the model in a visual context, rust will be used due to its ease of
+To simulate the model in a visual context, Rust will be used due to its ease of
 setup, ability to compile for native and wasm platforms. For collisions,
 I'll be utilizing a brute force broad phase while using analytical solutions
 to shpere-sphere collisions for a throwable ball that causes disturbances.
