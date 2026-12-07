@@ -20,7 +20,7 @@ use crate::{ballmodel::BallModel, cartpolemodel::CartPoleModel};
 mod ballmodel;
 mod cartpolemodel;
 
-// TODO: Use Serde for the entire stuff including the ball to spawn
+// TODO: Use Serde for the ball parameters
 
 #[kiss3d::main]
 async fn main() {
@@ -106,7 +106,7 @@ async fn main() {
                 vel: ball_dir,
                 net_force: Vector3::<f32>::new(0.0, 0.0, 0.0),
                 radius: 0.2,
-                mass: 0.001,
+                mass: 0.0001,
             };
 
             ball_model.enter_scene(&mut scene, &ball);

@@ -42,6 +42,8 @@ impl CartPole {
     }
 
     fn controller_update(&mut self) {
+        // TODO: Change this to implement infinite-horizon discrete LQR
+
         let position_gain = {
             let error = self.pos;
             let der_error = self.vel;

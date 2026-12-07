@@ -39,6 +39,7 @@ impl Engine {
 
             if let Some(contact_info) = capsule.check_collision(&sphere) {
                 self.resolve_collision(contact_info);
+                self.ball = None;
             }
         }
     }
@@ -47,6 +48,7 @@ impl Engine {
         let ball = self.ball.as_ref().unwrap();
         let s = contact_info.fractional_position;
 
+        // NOTE: Getting the jacobian to translate between the generalized and cartesian coordinates
         let pos_jacobian = Matrix2::new(
             1.0,
             s * self.cart.pole_length() * f32::cos(self.cart.theta()),
@@ -54,10 +56,12 @@ impl Engine {
             -s * self.cart.pole_length() * f32::sin(self.cart.theta()),
         );
 
+        // NOTE: Converting between the 2 just for simplicity
         let vel_generalized = vector![self.cart.vel(), self.cart.omega()];
-        let vel_cartesian = (pos_jacobian * vel_generalized) - ball.vel.xy();
+        let vel_cartesian = -(pos_jacobian * vel_generalized) + ball.vel.xy();
 
-        let normal = -{
+        // NOTE: Calculating the normal along the 2D space of the cart
+        let normal = {
             contact_info
                 .normal
                 .xy()
@@ -66,10 +70,12 @@ impl Engine {
         };
         let vel_relative = normal.dot(&vel_cartesian);
 
-        if vel_relative >= 0.0 {
+        // NOTE: Simply ignoring it if the velocities are already opposite (recall the LCP problem)
+        if vel_relative < 0.0 {
             return;
         }
 
+        // NOTE: Getting the mass matrix of the system and their coupling (for the 2 point masses)
         let mass_mat = Matrix2::new(
             self.cart.cart_mass() + self.cart.tip_mass(),
             self.cart.tip_mass() * self.cart.pole_length() * f32::cos(self.cart.theta()),
@@ -81,19 +87,14 @@ impl Engine {
 
         let restitution = 1.0;
 
+        // NOTE: Finding the resolved impulse to apply
         let generalized_dir = inv_mass_mat * pos_jacobian.transpose() * normal;
         let impulse_magnitude = (-(1.0 + restitution) * vel_relative)
             / (normal.dot(&(pos_jacobian * generalized_dir)) + (1.0 / ball.mass));
 
         let impulse = generalized_dir * impulse_magnitude;
 
-        println!("Generalized dir {generalized_dir}");
-        println!("Impulse magnitude {impulse_magnitude}");
-        println!("Impulse {impulse}");
-
         self.cart.apply_cart_impulse(impulse.x);
         self.cart.apply_tip_impulse(impulse.y);
-
-        self.ball = None;
     }
 }
