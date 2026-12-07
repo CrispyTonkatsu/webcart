@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::simulatable::Simulatable;
 
-#[derive(Serialize, Deserialize)]
+#[derive(Default, Serialize, Deserialize)]
 pub struct CartPole {
     pos: f32,
     vel: f32,
@@ -22,6 +22,17 @@ pub struct CartPole {
 }
 
 impl CartPole {
+    pub fn reset(&mut self) {
+        *self = CartPole {
+            gravity: self.gravity,
+            length: self.length,
+            tip_mass: self.tip_mass,
+            cart_mass: self.cart_mass,
+            pole_radius: self.pole_radius,
+            ..Default::default()
+        };
+    }
+
     pub fn apply_cart_impulse(&mut self, impulse: f32) {
         self.vel += impulse;
     }
@@ -84,12 +95,24 @@ impl CartPole {
         self.pos
     }
 
+    pub fn vel(&self) -> f32 {
+        self.vel
+    }
+
     pub fn theta(&self) -> f32 {
         self.theta
     }
 
+    pub fn omega(&self) -> f32 {
+        self.omega
+    }
+
     pub fn pole_length(&self) -> f32 {
         self.length
+    }
+
+    pub fn pole_radius(&self) -> f32 {
+        self.pole_radius
     }
 
     pub fn tip_pos(&self) -> Vector3<f32> {
@@ -100,12 +123,16 @@ impl CartPole {
         )
     }
 
+    pub fn tip_mass(&self) -> f32 {
+        self.tip_mass
+    }
+
     pub fn cart_pos(&self) -> Vector3<f32> {
         Vector3::<f32>::new(self.pos, 0.0, 0.0)
     }
 
-    pub fn pole_radius(&self) -> f32 {
-        self.pole_radius
+    pub fn cart_mass(&self) -> f32 {
+        self.cart_mass
     }
 }
 

@@ -2,7 +2,7 @@ use std::fs;
 pub use std::time::Instant;
 
 use kiss3d::{
-    camera::{Camera3d, OrbitCamera3d, Projection},
+    camera::{Camera3d, OrbitCamera3d},
     color::Color,
     event::{Action, Key},
     glamx::Vec3,
@@ -12,7 +12,7 @@ use kiss3d::{
 };
 
 use engine::{ball::Ball, engine::Engine};
-use nalgebra::Vector3;
+use nalgebra::{Vector3, vector};
 use rand::random_range;
 
 use crate::{ballmodel::BallModel, cartpolemodel::CartPoleModel};
@@ -98,14 +98,15 @@ async fn main() {
             let cam_pos = camera.eye();
             let cam_pos = Vector3::<f32>::new(cam_pos.x, cam_pos.y, cam_pos.z);
 
-            let ball_dir = (sim.cart.tip_pos() - cam_pos).normalize() * 20.0;
+            let ball_dir = camera.at() - camera.eye();
+            let ball_dir = vector![ball_dir.x, ball_dir.y, ball_dir.z].normalize() * 20.0;
 
             let ball = Ball {
                 pos: cam_pos,
-                vel: Vector3::<f32>::new(ball_dir.x, ball_dir.y, ball_dir.z),
+                vel: ball_dir,
                 net_force: Vector3::<f32>::new(0.0, 0.0, 0.0),
                 radius: 0.2,
-                mass: 1.0,
+                mass: 0.001,
             };
 
             ball_model.enter_scene(&mut scene, &ball);
@@ -114,6 +115,10 @@ async fn main() {
 
         if window.get_key(Key::Space) == Action::Press {
             sim.cart.apply_tip_impulse(random_range(-1.5..1.5));
+        }
+
+        if window.get_key(Key::R) == Action::Press {
+            sim.cart.reset();
         }
 
         sim.update(delta_time);
