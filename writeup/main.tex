@@ -328,12 +328,51 @@ non-linear system that allows for applications of both classical
 and modern control. For this problem we ideally want our pendulum to
 be upright and also to stay as close as possible to the center.
 
-\subsection{Linear Quadratic Regulator (LQR)}
-Given our focus in optimal control, it is more adjacent to implement
-an LQR controller than to take the PID approach of classical controls.
-Moreover, this method is also more efficient at controlling Multiple
-Inputs Multiple Outputs. This section will briefly outline LQR control.
+\subsection{Linearizing the Cart Pole}
+This is fairly simple to do given we want to keep the pole upright:
+$$
+	\begin{bmatrix}
+		x      \\
+		\theta \\
+	\end{bmatrix} =
+	\begin{bmatrix}
+		c \\
+		0 \\
+	\end{bmatrix}
+$$
 
-% TODO: Left off here explaining the LQR controller
+Where $c$ is an arbitrary constant.
+After calculating the partial derivatives, the following linearization is obtained:
+$$
+	A = \begin{bmatrix}
+		0 & 1 & 0                           & 0 \\
+		0 & 1 & -\frac{m_p g}{m_c}          & 0 \\
+		0 & 0 & 0                           & 1 \\
+		0 & 1 & -\frac{(m_c + m_p)g}{l m_c} & 0 \\
+	\end{bmatrix}
+$$
+
+In the formulation of a controlled dynamical system, there's also controller $u$ and
+matrix $B$:
+$$
+	\dot{q} = Aq + Bu
+$$
+
+In our system, $q$ is our state vector and $u = F(t)$ is our controller. With that in mind,
+we need to linearize the actuator's input of the system as well:
+$$
+	B = \begin{bmatrix}
+		0        \\
+		m_c^{-1} \\
+		0        \\
+		m_p^{-1} \\
+	\end{bmatrix}
+$$
+
+From matrix $B$, we can see that our system is controllable as there is a way to actuate
+on both coordinates. This corroborates the linear model as the non linear model is also
+controllable with single actuation force $F(t)$.
+
+\subsection{}
 
 \end{document}

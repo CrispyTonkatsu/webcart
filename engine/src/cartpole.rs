@@ -46,7 +46,29 @@ impl CartPole {
     }
 
     fn controller_update(&mut self) {
-        todo!("Insert the controller update from the trait here")
+        // TODO: todo!("Insert the controller update from the trait here")
+
+        let position_gain = {
+            let error = self.pos();
+            let der_error = self.vel();
+
+            let p = 0.3;
+            let d = 0.5;
+
+            p * error + d * der_error
+        };
+
+        let angle_gain = {
+            let error = self.theta();
+            let der_error = self.omega();
+
+            let p = 30.0;
+            let d = 5.0;
+
+            -p * error - d * der_error
+        };
+
+        self.set_cart_force(position_gain + angle_gain);
     }
 
     fn dynamics_update(&mut self, delta_time: f32) {

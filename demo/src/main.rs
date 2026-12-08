@@ -2,7 +2,7 @@ use std::fs;
 pub use std::time::Instant;
 
 use kiss3d::{
-    camera::{Camera3d, OrbitCamera3d},
+    camera::{Camera3d, FirstPersonCamera3d},
     color::Color,
     event::{Action, Key},
     glamx::Vec3,
@@ -36,12 +36,12 @@ async fn main() {
 
     let mut window = Window::new("Control Lab").await;
 
-    window.rebind_close_key(Some(Key::Escape));
+    window.rebind_close_key(Some(Key::Q));
 
     window.set_shadows_enabled(true);
     window.set_shadow_resolution(2048);
 
-    let mut camera = OrbitCamera3d::new(
+    let mut camera = FirstPersonCamera3d::new(
         Vec3 {
             x: 3.0,
             y: 3.0,
@@ -54,7 +54,11 @@ async fn main() {
         },
     );
 
-    // camera.set_projection(Projection::Orthographic);
+    camera.rebind_up_key(Some(Key::W));
+    camera.rebind_right_key(Some(Key::D));
+    camera.rebind_left_key(Some(Key::A));
+    camera.rebind_down_key(Some(Key::S));
+    camera.set_move_step(0.2);
 
     let mut scene = SceneNode3d::empty();
 
@@ -94,7 +98,7 @@ async fn main() {
         let delta_time = now.duration_since(last_time).as_secs_f32();
         last_time = now;
 
-        if window.get_key(Key::W) == Action::Press {
+        if window.get_key(Key::Space) == Action::Press {
             let cam_pos = camera.eye();
             let cam_pos = Vector3::<f32>::new(cam_pos.x, cam_pos.y, cam_pos.z);
 
@@ -113,7 +117,7 @@ async fn main() {
             sim.add_ball(ball);
         }
 
-        if window.get_key(Key::Space) == Action::Press {
+        if window.get_key(Key::E) == Action::Press {
             sim.cart.apply_tip_impulse(random_range(-1.5..1.5));
         }
 
